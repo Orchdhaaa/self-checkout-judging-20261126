@@ -3,6 +3,15 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const LINE =
   "Twelve yoghurts, a single cucumber for show, and a cake you hid under the kale, and I am telling your loyalty card everything.";
 
+// The till only ever speaks once: one line, one sentence, one sting.
+function assertOneSentence(text: string): void {
+  const stops = [...text].filter((ch) => ch === ".").length;
+  if (stops !== 1) {
+    throw new Error("line must be exactly one sentence");
+  }
+}
+assertOneSentence(LINE);
+
 const outDir =
   process.env.MAKEFUN_OUTPUT_DIR || process.env.OUTPUT_DIR || "/output";
 const outFile = `${outDir}/entry.txt`;
@@ -23,6 +32,10 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 }
 if (LINE.includes("—")) {
   throw new Error("line must not contain an em dash");
+}
+// No padding: the machine never repeats itself and never leaves gaps.
+if (LINE.includes("  ")) {
+  throw new Error("line must not contain a double space");
 }
 
 mkdirSync(outDir, { recursive: true });
